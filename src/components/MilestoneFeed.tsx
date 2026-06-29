@@ -9,6 +9,13 @@ function formatCyberpunkDate(dateStr: string) {
   const parts = cleanStr.split('-');
   if (parts.length === 3) {
     let [p1, p2, p3] = parts;
+    
+    if (p1.length === 4) {
+      return `${p1}.${p2.padStart(2, '0')}.${p3.padStart(2, '0')}`;
+    } else if (p3.length === 4) {
+      return `${p3}.${p2.padStart(2, '0')}.${p1.padStart(2, '0')}`;
+    }
+
     if (p3.length === 2) p3 = '20' + p3;
     if (p1.length === 2 && parseInt(p1) > 20) p1 = '20' + p1;
     
