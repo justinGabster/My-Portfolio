@@ -1,0 +1,20 @@
+[
+  {
+    "id": "m1",
+    "date": "JUNE 2026",
+    "title": "CompTIA Security+ Certified",
+    "description": "Passed the Security+ exam. Successfully validated foundational knowledge in threat management, cryptography, and network security architectures."
+  },
+  {
+    "id": "m2",
+    "date": "MAY 2026",
+    "title": "Deployed Multi-Region AWS Cluster",
+    "description": "Architected and deployed a highly available web application framework using Terraform, utilizing AWS EC2, Auto-Scaling Groups, and an RDS PostgreSQL backbone."
+  },
+  {
+    "id": "m3",
+    "date": "APRIL 2026",
+    "title": "1st Place - Local University Hackathon",
+    "description": "Led a team of three to build a decentralized identity verification protocol (DID) leveraging blockchain technology to prevent credential spoofing."
+  }
+]
