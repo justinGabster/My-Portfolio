@@ -3,22 +3,54 @@
 import { supabase } from '@/lib/supabase';
 import { revalidatePath } from 'next/cache';
 
+const UPLOAD_MAX_ATTEMPTS = 3;
+
+// Network failures ("fetch failed") reach Supabase as a StorageUnknownError with no HTTP status.
+// API errors (RLS, file size, bucket missing) always have a status and should not be retried.
+function getNetworkErrorCode(error: unknown): string | null {
+  const e = error as {
+    name?: string;
+    status?: number;
+    statusCode?: string | number;
+    originalError?: { status?: number; cause?: { code?: string } };
+  };
+  if (e.name !== 'StorageUnknownError') return null;
+  if (e.status || e.statusCode || e.originalError?.status) return null;
+  return e.originalError?.cause?.code || 'NETWORK_ERROR';
+}
+
 async function uploadImage(file: File | null): Promise<string | null> {
   if (!file || file.size === 0) return null;
-  
-  const fileExt = file.name.split('.').pop() || 'jpg';
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-  
-  const { error } = await supabase.storage
-    .from('images')
-    .upload(fileName, file);
 
-  if (error) {
-    throw new Error(`Storage upload failed: ${error.message}. (Did you set up the Storage RLS policy?)`);
+  const fileExt = file.name.split('.').pop() || 'jpg';
+
+  for (let attempt = 1; attempt <= UPLOAD_MAX_ATTEMPTS; attempt++) {
+    // New name per attempt so a partially completed upload can't cause a "file exists" conflict.
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+    const { error } = await supabase.storage.from('images').upload(fileName, file);
+
+    if (!error) {
+      const { data } = supabase.storage.from('images').getPublicUrl(fileName);
+      return data.publicUrl;
+    }
+
+    const networkCode = getNetworkErrorCode(error);
+    if (!networkCode) {
+      throw new Error(`Storage upload failed: ${error.message}. (Check the "images" bucket and its Storage RLS policy.)`);
+    }
+
+    if (attempt === UPLOAD_MAX_ATTEMPTS) {
+      throw new Error(
+        `Storage upload failed after ${UPLOAD_MAX_ATTEMPTS} attempts: network error (${networkCode}). ` +
+        `The connection to Supabase was dropped. Check your internet connection or VPN and try again.`
+      );
+    }
+
+    console.warn(`Upload of "${file.name}" failed (${networkCode}), retrying (${attempt}/${UPLOAD_MAX_ATTEMPTS - 1})...`);
+    await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
   }
 
-  const { data } = supabase.storage.from('images').getPublicUrl(fileName);
-  return data.publicUrl;
+  return null;
 }
 
 // -- Milestones --
@@ -48,7 +80,7 @@ export async function addMilestone(formData: FormData) {
   if (error) throw new Error(error.message);
   
   revalidatePath('/');
-  revalidatePath('/admin/milestones');
+  revalidatePath('/admin');
 }
 
 export async function deleteMilestone(id: string) {
@@ -133,7 +165,7 @@ export async function addProject(formData: FormData) {
   if (error) throw new Error(error.message);
   
   revalidatePath(`/${domain}`);
-  revalidatePath('/admin/projects');
+  revalidatePath('/admin');
 }
 
 export async function deleteProject(id: string, domain: string) {

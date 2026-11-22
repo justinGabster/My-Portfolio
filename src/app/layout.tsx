@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Orbitron, Share_Tech_Mono, Rajdhani } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import Topography from "@/components/Topography";
 
 const orbitron = Orbitron({ 
   subsets: ["latin"], 
@@ -36,15 +37,26 @@ export default function RootLayout({
       <body
         className={`${orbitron.variable} ${shareTechMono.variable} ${rajdhani.variable} antialiased`}
       >
-        <video 
-          autoPlay 
-          muted 
-          loop 
-          playsInline
-          className="fixed top-0 left-0 w-full h-full object-cover -z-10 brightness-[.4] contrast-[1.2]"
-        >
-          <source src="/videos/bg.mp4" type="video/mp4" />
-        </video>
+        {/* Fixed full-screen background. pointer-events-none so it never blocks clicks;
+            Topography listens on window, so hover and click effects still work. */}
+        <div className="fixed inset-0 -z-10 pointer-events-none" aria-hidden="true">
+          <Topography
+            color="#cc0000"
+            lineCount={22}
+            lineWidth={1.2}
+            elevation={1}
+            foreground={0.2}
+            tilt={32}
+            speed={0.25}
+            direction="forward"
+            glow={0.6}
+            depthOfField={0.4}
+            fog={0.35}
+            brightness={0.8}
+            hoverEffect="lift"
+            clickEffect="pulse"
+          />
+        </div>
         <Navbar />
         {children}
       </body>

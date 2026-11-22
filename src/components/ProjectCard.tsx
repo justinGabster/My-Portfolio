@@ -36,6 +36,8 @@ export default function ProjectCard({ title, category, description, links, image
           <a 
             key={idx} 
             href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
             className="font-[family-name:var(--font-display)] text-[10px] tracking-widest text-[#aaaaaa] border border-[#1e1e1e] px-4 py-2 uppercase transition-all duration-300 hover:bg-[#cc0000] hover:border-[#cc0000] hover:text-[#050505] hover:shadow-[0_0_15px_rgba(204,0,0,0.6)] font-bold"
           >
             {link.label}

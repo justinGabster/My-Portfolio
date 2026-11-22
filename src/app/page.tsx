@@ -2,6 +2,7 @@ import MilestoneFeed from '@/components/MilestoneFeed';
 import Link from 'next/link';
 import StoryViewer from '@/components/StoryViewer';
 import OrgMarquee from '@/components/OrgMarquee';
+import HeroName from '@/components/HeroName';
 
 export default function Home() {
   return (
@@ -24,10 +25,7 @@ export default function Home() {
             <div className="font-[family-name:var(--font-mono)] text-xs text-[#cc0000] tracking-[0.3em] uppercase mb-6 animate-[fadeUp_0.6s_0.2s_forwards]">
               // Information Technology Specialist
             </div>
-            <h1 className="font-[family-name:var(--font-display)] text-4xl md:text-6xl font-black leading-[1.1] text-[#f0f0f0] mb-4 uppercase">
-              <span>JUSTIN GABRIEL</span><br />
-              <span>D. <span className="text-[#cc0000] drop-shadow-[0_0_15px_rgba(204,0,0,0.4)]">A JOSE</span></span>
-            </h1>
+            <HeroName />
             <div className="font-[family-name:var(--font-mono)] text-sm md:text-base font-bold text-[#aaaaaa] mb-8">
               <span>POLYTECHNIC UNIVERSITY OF THE PHILIPPINES</span>
             </div>
